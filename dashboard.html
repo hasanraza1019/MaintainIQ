@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MaintainIQ — Dashboard</title>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">M</div>
+      <div>
+        <div class="brand-name">MaintainIQ</div>
+        <div class="brand-sub">Asset Ops</div>
+      </div>
+    </div>
+
+    <div class="nav-links" style="display:flex;flex-direction:column;gap:6px;">
+      <a href="#" class="nav-link active" id="navOverview" onclick="showTab('overview');return false;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        Overview
+      </a>
+      <a href="#" class="nav-link" id="navAssets" onclick="showTab('assets');return false;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 3v18M3 8h18"/></svg>
+        Assets
+      </a>
+      <a href="#" class="nav-link" id="navIssues" onclick="showTab('issues');return false;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L14.7 3.86a2 2 0 0 0-3.4 0Z"/></svg>
+        Issues
+      </a>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="user-chip" id="userChip"></div>
+      <button class="btn btn-ghost btn-block btn-sm" style="margin-top:8px;" onclick="logout()">Sign Out</button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+
+    <!-- ===================== OVERVIEW ===================== -->
+    <section id="tab-overview">
+      <div class="topbar">
+        <div>
+          <div class="page-title" id="greeting">Overview</div>
+          <div class="page-sub">Everything happening across your assets, right now.</div>
+        </div>
+        <button class="btn btn-primary" onclick="openAssetModal()">+ Register Asset</button>
+      </div>
+
+      <div class="stat-grid" id="statGrid">
+        <div class="stat-card"><div class="skeleton" style="height:60px;"></div></div>
+        <div class="stat-card"><div class="skeleton" style="height:60px;"></div></div>
+        <div class="stat-card"><div class="skeleton" style="height:60px;"></div></div>
+        <div class="stat-card"><div class="skeleton" style="height:60px;"></div></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-title">⚠ Critical &amp; High Priority Issues</div>
+          <div id="criticalList"><p class="muted">Loading...</p></div>
+        </div>
+        <div class="card">
+          <div class="section-title">🕓 Recent Activity</div>
+          <div id="recentActivity" class="timeline"><p class="muted">Loading...</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== ASSETS ===================== -->
+    <section id="tab-assets" style="display:none;">
+      <div class="topbar">
+        <div>
+          <div class="page-title">Assets</div>
+          <div class="page-sub">Every registered asset and its live status.</div>
+        </div>
+        <button class="btn btn-primary" onclick="openAssetModal()">+ Register Asset</button>
+      </div>
+
+      <div class="card" style="margin-bottom:18px;">
+        <div class="flex gap-12 wrap">
+          <input class="input" style="max-width:280px;" id="assetSearch" placeholder="Search name, code, location..." oninput="debouncedAssetFilter()" />
+          <select class="input" style="max-width:190px;" id="assetStatusFilter" onchange="renderAssets()">
+            <option value="">All statuses</option>
+            <option>Operational</option>
+            <option>Issue Reported</option>
+            <option>Under Inspection</option>
+            <option>Under Maintenance</option>
+            <option>Out of Service</option>
+            <option>Retired</option>
+          </select>
+          <select class="input" style="max-width:190px;" id="assetCategoryFilter" onchange="renderAssets()">
+            <option value="">All categories</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Asset</th><th>Code</th><th>Category</th><th>Location</th><th>Status</th><th>Next Service</th></tr>
+          </thead>
+          <tbody id="assetsTableBody">
+            <tr><td colspan="6" class="muted">Loading assets...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===================== ISSUES ===================== -->
+    <section id="tab-issues" style="display:none;">
+      <div class="topbar">
+        <div>
+          <div class="page-title">Issues</div>
+          <div class="page-sub" id="issuesSub">All reported issues across assets.</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:18px;">
+        <div class="flex gap-12 wrap">
+          <input class="input" style="max-width:280px;" id="issueSearch" placeholder="Search title, issue #..." oninput="debouncedIssueFilter()" />
+          <select class="input" style="max-width:190px;" id="issueStatusFilter" onchange="renderIssues()">
+            <option value="">All statuses</option>
+            <option>Reported</option><option>Assigned</option><option>Inspection Started</option>
+            <option>Maintenance In Progress</option><option>Waiting for Parts</option>
+            <option>Resolved</option><option>Closed</option><option>Reopened</option>
+          </select>
+          <select class="input" style="max-width:170px;" id="issuePriorityFilter" onchange="renderIssues()">
+            <option value="">All priorities</option>
+            <option>Low</option><option>Medium</option><option>High</option><option>Critical</option>
+          </select>
+          <label class="flex gap-8" style="font-size:13px;color:var(--text-dim);cursor:pointer;">
+            <input type="checkbox" id="myIssuesOnly" onchange="renderIssues()" /> Assigned to me
+          </label>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Issue #</th><th>Title</th><th>Asset</th><th>Priority</th><th>Status</th><th>Assigned</th><th>Reported</th></tr>
+          </thead>
+          <tbody id="issuesTableBody">
+            <tr><td colspan="7" class="muted">Loading issues...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ===================== ASSET MODAL ===================== -->
+<div class="overlay" id="assetModal" style="display:none;">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="assetModalTitle">Register Asset</h3>
+      <button class="btn btn-icon btn-ghost" onclick="closeAssetModal()">✕</button>
+    </div>
+    <form id="assetForm">
+      <input type="hidden" id="assetId" />
+      <div class="field"><label>Asset name</label><input class="input" id="assetName" required placeholder="e.g. Classroom Projector 01" /></div>
+      <div class="form-row">
+        <div class="field"><label>Asset code (unique)</label><input class="input input-mono" id="assetCode" required placeholder="e.g. PRJ-CR01" /></div>
+        <div class="field"><label>Category</label><input class="input" id="assetCategory" required placeholder="e.g. AV Equipment" /></div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label>Location</label><input class="input" id="assetLocation" required placeholder="e.g. Classroom 01" /></div>
+        <div class="field"><label>Condition</label>
+          <select class="input" id="assetCondition"><option>Excellent</option><option selected>Good</option><option>Fair</option><option>Poor</option></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label>Last service date</label><input class="input" type="date" id="assetLastService" /></div>
+        <div class="field"><label>Next service date</label><input class="input" type="date" id="assetNextService" /></div>
+      </div>
+      <div class="field"><label>Notes (internal)</label><textarea class="input" id="assetNotes" placeholder="Private notes, not shown on public page"></textarea></div>
+      <button class="btn btn-primary btn-block" type="submit" id="assetSubmitBtn">Save Asset</button>
+    </form>
+  </div>
+</div>
+
+<!-- ===================== ASSET DETAIL SLIDE MODAL ===================== -->
+<div class="overlay" id="assetDetailModal" style="display:none;">
+  <div class="modal" style="max-width:640px;">
+    <div class="modal-head">
+      <h3>Asset Details</h3>
+      <button class="btn btn-icon btn-ghost" onclick="closeAssetDetail()">✕</button>
+    </div>
+    <div id="assetDetailBody"><p class="muted">Loading...</p></div>
+  </div>
+</div>
+
+<!-- ===================== ISSUE DETAIL / WORKFLOW MODAL ===================== -->
+<div class="overlay" id="issueModal" style="display:none;">
+  <div class="modal" style="max-width:640px;">
+    <div class="modal-head">
+      <h3>Issue Details</h3>
+      <button class="btn btn-icon btn-ghost" onclick="closeIssueModal()">✕</button>
+    </div>
+    <div id="issueModalBody"><p class="muted">Loading...</p></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="js/supabase-client.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/qr.js"></script>
+<script src="js/dashboard.js"></script>
+</body>
+</html>

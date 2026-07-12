@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MaintainIQ — Sign In</title>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <div class="brand-mark" style="width:52px;height:52px;font-size:22px;">M</div>
+      <div>
+        <div style="font-family:var(--font-display);font-weight:700;font-size:22px;">MaintainIQ</div>
+        <div class="faint" style="font-size:12.5px;">Scan. Report. Diagnose. Maintain.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 style="font-size:18px;margin-bottom:4px;">Staff Sign In</h2>
+      <p class="muted" style="font-size:13px;margin-bottom:22px;">Admin &amp; Technician access only</p>
+
+      <form id="loginForm">
+        <div class="field">
+          <label>Email</label>
+          <input class="input" type="email" id="email" required placeholder="you@organization.com" />
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input class="input" type="password" id="password" required placeholder="••••••••" />
+        </div>
+        <button class="btn btn-primary btn-block" type="submit" id="loginBtn">Sign In</button>
+      </form>
+
+      <p class="muted" style="font-size:13px;text-align:center;margin-top:18px;">
+        New staff member? <a href="register.html" style="color:var(--amber);font-weight:600;">Create an account</a>
+      </p>
+    </div>
+
+    <p class="faint" style="text-align:center;font-size:12px;margin-top:18px;">
+      Reporting an issue with an asset? Scan its QR label instead of signing in here.
+    </p>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="js/supabase-client.js"></script>
+<script src="js/utils.js"></script>
+<script>
+document.getElementById("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById("loginBtn");
+  btn.disabled = true; btn.textContent = "Signing in...";
+
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+
+  if (error) {
+    toast(error.message, "error");
+    btn.disabled = false; btn.textContent = "Sign In";
+    return;
+  }
+  window.location.href = "dashboard.html";
+});
+
+// If already logged in, skip straight to dashboard
+(async () => {
+  const { data: { session } } = await supabaseClient.auth.getSession();
+  if (session) window.location.href = "dashboard.html";
+})();
+</script>
+</body>
+</html>

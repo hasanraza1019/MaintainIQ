@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MaintainIQ — Create Account</title>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <div class="brand-mark" style="width:52px;height:52px;font-size:22px;">M</div>
+      <div>
+        <div style="font-family:var(--font-display);font-weight:700;font-size:22px;">MaintainIQ</div>
+        <div class="faint" style="font-size:12.5px;">Create your staff account</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <form id="registerForm">
+        <div class="field">
+          <label>Full name</label>
+          <input class="input" id="fullName" required placeholder="e.g. Ayesha Khan" />
+        </div>
+        <div class="field">
+          <label>Email</label>
+          <input class="input" type="email" id="email" required placeholder="you@organization.com" />
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input class="input" type="password" id="password" required minlength="6" placeholder="At least 6 characters" />
+        </div>
+        <div class="field">
+          <label>Role</label>
+          <select class="input" id="role">
+            <option value="technician">Technician</option>
+            <option value="admin">Administrator</option>
+          </select>
+          <p class="field-hint">Choosing Administrator is fine for the hackathon demo — in production this would be invite-only.</p>
+        </div>
+        <button class="btn btn-primary btn-block" type="submit" id="registerBtn">Create Account</button>
+      </form>
+
+      <p class="muted" style="font-size:13px;text-align:center;margin-top:18px;">
+        Already have an account? <a href="index.html" style="color:var(--amber);font-weight:600;">Sign in</a>
+      </p>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="js/supabase-client.js"></script>
+<script src="js/utils.js"></script>
+<script>
+document.getElementById("registerForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById("registerBtn");
+  btn.disabled = true; btn.textContent = "Creating account...";
+
+  const full_name = document.getElementById("fullName").value.trim();
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  const role = document.getElementById("role").value;
+
+  const { error } = await supabaseClient.auth.signUp({
+    email, password,
+    options: { data: { full_name, role } } // consumed by the handle_new_user() trigger
+  });
+
+  if (error) {
+    toast(error.message, "error");
+    btn.disabled = false; btn.textContent = "Create Account";
+    return;
+  }
+
+  toast("Account created! Signing you in...", "success");
+  const { error: loginErr } = await supabaseClient.auth.signInWithPassword({ email, password });
+  if (loginErr) { window.location.href = "index.html"; return; }
+  window.location.href = "dashboard.html";
+});
+</script>
+</body>
+</html>
